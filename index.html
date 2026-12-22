@@ -60,6 +60,9 @@ nav{background:var(--rail);border-bottom:4px solid var(--wood);display:flex;alig
 .bx{position:absolute;top:.2rem;inset-inline-end:.4rem;background:none;border:0;color:var(--cream);font-size:1.2rem}
 #done div{position:relative}
 #done .x{position:absolute;top:.4rem;inset-inline-end:.8rem}
+.btn.tg{background:var(--chalk);color:#06222e;box-shadow:0 5px 0 #1d93a6;margin-top:.7rem}
+#tgHint{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+#tgHint[hidden]{display:none}
 .btn.alt{background:transparent;color:var(--cream);box-shadow:none;border:2px solid #fff3;margin-top:.6rem}
 /* shop */
 main{padding:3rem 5vw 5rem;max-width:1200px;margin:auto}
@@ -208,7 +211,9 @@ footer .s a:hover{background:var(--wood);color:var(--rail);border-color:var(--wo
   <span class="ball"><span>✓</span></span>
   <h3>تم تجهيز طلبك</h3>
   <p id="doneTxt" style="margin:.6rem 0 1.2rem;color:var(--muted)"></p>
-  <button class="btn" id="waBtn">افتح الواتساب وابعت الطلب</button><br>
+  <button class="btn" id="waBtn">ابعت الطلب على الواتساب</button><br>
+  <button class="btn tg" id="tgBtn">ابعت الطلب على تليجرام</button>
+  <p id="tgHint" hidden>اتنسخت رسالة الطلب. الصقها في المحادثة وابعتها.</p>
   <button class="btn alt" id="doneBtn">اقفل</button>
 </div></div>
 
@@ -352,14 +357,16 @@ $("#f").onsubmit=async e=>{
   if(ORDER_WEBHOOK){try{await fetch(ORDER_WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(order)})}catch(_){}}
   /* 2) فتح واتساب برسالة الطلب جاهزة لرقمك */
   waUrl=`https://wa.me/${OWNER_PHONE}?text=${encodeURIComponent(msg)}`;
+  orderMsg=msg;tgUrl=`https://t.me/+${OWNER_PHONE}`;$("#tgHint").hidden=true;
   if(window.gtag)gtag("event","purchase_intent",{transaction_id:id});
   cart={};save();render();open(false);
-  $("#doneTxt").textContent=`رقم طلبك ${id}. اضغط على الزرار تحت لفتح الواتساب وإرسال الطلب، ${mode==="none"?"وابعت سكرين شوت التحويل في نفس المحادثة.":"وهنراجع الطلب ونرد عليك."}`;
+  $("#doneTxt").textContent=`رقم طلبك ${id}. اختار الواتساب أو تليجرام تحت لإرسال الطلب، ${mode==="none"?"وابعت سكرين شوت التحويل في نفس المحادثة.":"وهنراجع الطلب ونرد عليك."}`;
   $("#done").classList.add("on");
 };
-let waUrl="";
+let waUrl="",tgUrl="",orderMsg="";
 const closeDone=()=>$("#done").classList.remove("on");
 $("#waBtn").onclick=()=>{if(waUrl)window.open(waUrl,"_blank")};
+$("#tgBtn").onclick=async()=>{if(!tgUrl)return;window.open(tgUrl,"_blank");try{await navigator.clipboard.writeText(orderMsg);$("#tgHint").hidden=false}catch(_){}};
 $("#doneBtn").onclick=$("#doneX").onclick=closeDone;
 $("#done").onclick=e=>{if(e.target.id==="done")closeDone()};
 
