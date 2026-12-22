@@ -14,26 +14,6 @@
 <link rel="stylesheet" href="./css/all.min.css">
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-723536441"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','AW-723536441');gtag('config','G-JWJM2GF5GM');</script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=AW-723536441">
-</script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-723536441');
-</script>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-JWJM2GF5GM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-JWJM2GF5GM');
-</script>
-
 <style>
 :root{--felt:#241640;--felt2:#150b27;--rail:#0f051e;--wood:#e49a55;--chalk:#3fd9f0;--cream:#e9f4f8;--red:#d63a2f;--ink:#e9f4f8;--muted:#a99cc4}
 *{box-sizing:border-box;margin:0}
@@ -99,7 +79,9 @@ h2.t{font-size:2rem;margin-bottom:1rem}
 .og{margin:1.6rem 0 .9rem;color:var(--chalk)}
 .grid .empty{grid-column:1/-1;padding:1.2rem}
 .warn{white-space:pre-line;position:fixed;left:1rem;bottom:4.6rem;z-index:41;max-width:min(300px,80vw);background:var(--rail);border:2px solid var(--wood);border-radius:12px;padding:.7rem 2.2rem .7rem .9rem;font-size:.9rem;box-shadow:0 8px 24px #000a;animation:pop .3s}
-.warn[hidden],.cartwarn[hidden]{display:none}
+.warn[hidden],.cartwarn[hidden],#cwTxt[hidden]{display:none}
+#cwBtn{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--cream);font-weight:800;padding:0}
+#cwTxt{margin-top:.6rem;color:var(--muted)}
 .cartwarn{white-space:pre-line;margin:.8rem 1.2rem 0;border:2px solid var(--wood);border-radius:10px;padding:.6rem .8rem;font-size:.85rem;background:#e49a5518}
 .ico.c{width:84px;height:56px;object-fit:contain;box-shadow:none;border-radius:0;filter:drop-shadow(0 6px 6px #0006)}
 .ico.s.c{width:56px;height:38px}
@@ -202,7 +184,7 @@ footer .s a:hover{background:var(--wood);color:var(--rail);border-color:var(--wo
 <div class="shade" id="shade"></div>
 <aside id="cart" aria-label="سلة المشتريات">
   <header><h3>سلة المشتريات</h3><button class="x" id="close" aria-label="إغلاق">×</button></header>
-  <div class="cartwarn" id="cartWarn" role="alert" hidden></div>
+  <div class="cartwarn" id="cartWarn" hidden><button type="button" id="cwBtn" aria-expanded="false"><span id="cwTitle"></span><span id="cwArrow" aria-hidden="true">▾</span></button><div id="cwTxt" hidden></div></div>
   <div id="items"></div>
   <form id="f" novalidate>
     <input id="name" placeholder="الاسم" autocomplete="name">
@@ -311,7 +293,7 @@ const sum=()=>lines().reduce((s,{p,q})=>s+q*(unit(p)||0),0);
 const bump=()=>{const c=$("#cartBtn");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")};
 function render(){
   const L=lines();
-  const cw=$("#cartWarn");cw.textContent=COINS_WARNING;cw.hidden=!(COINS_WARNING&&L.some(l=>isCoin(l.p)));
+  const cw=$("#cartWarn"),wl=COINS_WARNING.trim().split("\n");cw.hidden=!(COINS_WARNING&&L.some(l=>isCoin(l.p)));$("#cwTitle").textContent="⚠ "+wl[0];$("#cwTxt").textContent=wl.slice(1).join("\n").trim();
   $("#cnt").textContent=L.reduce((s,l)=>s+l.q,0);
   $("#items").innerHTML=L.length?L.map(({p,q})=>`<div class="row">${p.ico?`<img class="ico s${isCoin(p)?" c":""}" src="${p.ico}" alt="${p.n}">`:`<div class="ball" style="--c:${p.col};width:34px;height:34px"><span style="width:16px;height:16px;font-size:.55rem">8</span></div>`}
    <div>${p.n}<small>${unit(p)!=null?fmt(unit(p)):'<span style="color:#ff8b80">غير متاح بهذه الطريقة</span>'}</small></div>
@@ -334,6 +316,7 @@ function payUI(){
 }
 document.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=()=>{payUI();render()});
 payUI();
+$("#cwBtn").onclick=()=>{const t=$("#cwTxt");t.hidden=!t.hidden;$("#cwBtn").setAttribute("aria-expanded",!t.hidden);$("#cwArrow").textContent=t.hidden?"▾":"▴"};
 const showWarn=()=>{if(!COINS_WARNING)return;$("#warnTxt").textContent=COINS_WARNING;$("#warn").hidden=false};
 $("#warn .bx").onclick=()=>$("#warn").hidden=true;
 const open=v=>{if(v)$("#warn").hidden=true;$("#cart").classList.toggle("on",v);$("#shade").classList.toggle("on",v)};
